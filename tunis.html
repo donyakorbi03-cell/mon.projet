@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YallaTunis — Votre guide local intelligent en Tunisie</title>
+  
+  <!-- Police moderne -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Carte interactive Leaflet (Gratuit, sans clé API) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <!-- Ton fichier CSS -->
+  <link rel="stylesheet" href="tunis.css">
+</head>
+<body>
+
+  <!-- BARRE DE NAVIGATION EN HAUT -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="logo">🇹🇳 Yalla<span>Tunis</span></a>
+      <nav class="nav-links">
+        <a href="#carte-position">📍 Ma Position</a>
+        <a href="#manger">🍲 Quoi manger & où</a>
+        <a href="#visiter">🏛️ Places à visiter</a>
+        <a href="#change">💱 Change</a>
+        <a href="#meteo">☀️ Météo</a>
+        <a href="#prix-juste">🛡️ Prix Juste</a>
+        <a href="#chauffeur" class="btn-nav">🚖 Chauffeur</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- PREMIÈRE INTERFACE : GALERIE IMAGES DE LA TUNISIE -->
+  <section class="hero-gallery">
+    <div class="hero-slides">
+      <div class="slide active" style="background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1600&q=80');"></div>
+      <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1600&q=80');"></div>
+      <div class="slide" style="background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1600&q=80');"></div>
+    </div>
+
+    <div class="container hero-overlay-content">
+      <span class="badge">✨ Votre compagnon de voyage en temps réel</span>
+      <h1>Explorez la Tunisie autour de vous.</h1>
+      <p>Indiquez où vous êtes sur la carte : découvrez instantanément les monuments, les meilleurs plats locaux, les bureaux de change et la météo à proximité.</p>
+      <div class="hero-actions">
+        <a href="#carte-position" class="btn btn-primary">📍 Choisir ma position sur la carte</a>
+        <a href="#manger" class="btn btn-glass">🍲 Quoi manger & où ?</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉTAPE 1 : SÉLECTION DE LA POSITION SUR LA CARTE -->
+  <section id="carte-position" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>📍 Où êtes-vous actuellement ?</h2>
+        <p>Cliquez directement sur la carte pour placer votre repère (ou utilisez la géolocalisation automatique) afin d'afficher ce qui se trouve autour de vous.</p>
+      </div>
+
+      <div class="map-controls">
+        <button id="btn-geolocate" class="btn btn-primary">🎯 Utiliser ma position GPS actuelle</button>
+        <span id="selected-coords" class="coords-badge">Position actuelle : Centre de Tunis (Cliquez sur la carte pour changer)</span>
+      </div>
+
+      <!-- Conteneur de la carte Leaflet -->
+      <div id="map"></div>
+    </div>
+  </section>
+
+  <!-- MÉTÉO LOCALE EN DIRECT -->
+  <section id="meteo" class="section section-sand">
+    <div class="container">
+      <div class="weather-banner">
+        <div class="weather-left">
+          <span class="badge badge-blue">☀️ Météo en direct sur votre zone</span>
+          <h2 id="weather-location-title">Météo à Tunis & Environs</h2>
+          <p id="weather-advice">Chargement des conditions météo et des conseils de visite...</p>
+        </div>
+        <div class="weather-right">
+          <div class="weather-temp" id="weather-temp">--°C</div>
+          <div class="weather-details" id="weather-wind">Vent : -- km/h</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLACES À VISITER PRÈS DE VOUS -->
+  <section id="visiter" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>🏛️ Places à visiter près de votre position</h2>
+        <p>Monuments, musées et quartiers emblématiques triés du plus proche au plus éloigné de votre repère.</p>
+      </div>
+      <div id="places-grid" class="cards-grid">
+        <!-- Rempli dynamiquement par JavaScript selon la distance -->
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOI MANGER & OÙ -->
+  <section id="manger" class="section section-sand">
+    <div class="container">
+      <div class="section-header">
+        <h2>🍲 Quoi manger & où autour de vous</h2>
+        <p>Les spécialités tunisiennes authentiques à tester à proximité, avec niveau de piquant et prix local.</p>
+      </div>
+      <div id="food-grid" class="cards-grid">
+        <!-- Rempli dynamiquement par JavaScript selon la distance -->
+      </div>
+    </div>
+  </section>
+
+  <!-- BUREAUX DE CHANGE À PROXIMITÉ -->
+  <section id="change" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>💱 Agences de change près de vous</h2>
+        <p>Les bureaux de change agréés les plus proches pour convertir vos devises au meilleur taux (sans frais cachés).</p>
+      </div>
+      <div id="exchange-grid" class="cards-grid">
+        <!-- Rempli dynamiquement par JavaScript selon la distance -->
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIX JUSTE (ANTI-ARNAQUE) -->
+  <section id="prix-juste" class="section section-sand">
+    <div class="container">
+      <div class="section-header">
+        <h2>🛡️ Le Réflexe "Prix Juste"</h2>
+        <p>Tapez un produit ou un trajet pour connaître le tarif normal en Tunisie.</p>
+      </div>
+      <div class="search-box">
+        <input type="text" id="price-search" placeholder="🔍 Rechercher (ex: Taxi, Café, Céramique, Eau)...">
+      </div>
+      <div class="price-table-wrapper">
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th>Produit ou Service</th>
+              <th>Prix Local Normal</th>
+              <th>Conseil Anti-Arnaque</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Taxi Aéroport Tunis → Centre-ville</strong></td>
+              <td class="good-price">12 - 18 TND</td>
+              <td>Exigez le compteur (<em>Compteur yaaychek</em>) + 1 TND par bagage.</td>
+            </tr>
+            <tr>
+              <td><strong>Plat en céramique (Souk / Nabeul)</strong></td>
+              <td class="good-price">15 - 35 TND</td>
+              <td>Divisez le premier prix annoncé par 2 et négociez avec le sourire.</td>
+            </tr>
+            <tr>
+              <td><strong>Café Express en terrasse</strong></td>
+              <td class="good-price">2,5 - 4,5 TND</td>
+              <td>Jusqu'à 7 TND dans les zones très chics (Gammarth / Lac).</td>
+            </tr>
+            <tr>
+              <td><strong>Bouteille d'eau 1,5L (Épicerie)</strong></td>
+              <td class="good-price">1,2 - 1,5 TND</td>
+              <td>Peut monter à 3-4 TND dans les restaurants.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAUFFEUR PRIVÉ -->
+  <section id="chauffeur" class="section">
+    <div class="container">
+      <div class="driver-box">
+        <div class="driver-info">
+          <span class="badge badge-blue">🚖 Sérénité garantie</span>
+          <h2>Réservez un Chauffeur Privé Vérifié</h2>
+          <p>Besoin d'aller plus loin ? Nos chauffeurs partenaires viennent vous chercher directement à votre position sur la carte à <strong>tarif fixe</strong>.</p>
+          <ul class="driver-perks">
+            <li>✅ Prise en charge à votre position exacte</li>
+            <li>✅ Transferts Aéroport Tunis-Carthage & Excursions journée</li>
+            <li>✅ Paiement en espèces (TND ou €) directement au chauffeur</li>
+          </ul>
+        </div>
+        <form id="driver-booking-form" class="driver-form">
+          <h3>Demande rapide via WhatsApp</h3>
+          <div class="form-group">
+            <label for="client-name">Votre prénom</label>
+            <input type="text" id="client-name" placeholder="Ex: Sarah" required>
+          </div>
+          <div class="form-group">
+            <label for="trajet">Destination souhaitée</label>
+            <select id="trajet">
+              <option value="Transfert vers Aéroport Tunis-Carthage (35 TND)">Vers Aéroport Tunis-Carthage (35 TND)</option>
+              <option value="Excursion Sidi Bou Saïd & Carthage (60 TND)">Demi-journée Sidi Bou Saïd & Carthage (60 TND)</option>
+              <option value="Excursion journée complète (Dougga / El Jem / Kairouan)">Excursion journée complète (Dougga / El Jem / Kairouan)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="date-trajet">Date souhaitée</label>
+            <input type="date" id="date-trajet" required>
+          </div>
+          <button type="submit" class="btn btn-whatsapp">📲 Commander sur WhatsApp</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 <strong>YallaTunis</strong> — Votre guide interactif en Tunisie.</p>
+    </div>
+  </footer>
+
+  <!-- Script Carte Leaflet -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Ton fichier JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
